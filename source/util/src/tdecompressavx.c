@@ -14,6 +14,9 @@
  */
 
 #include "tcompression.h"
+#include <emmintrin.h>
+#include <smmintrin.h>
+#include <immintrin.h>
 
 #ifdef __AVX2__
 char tsSIMDEnable = 1;
@@ -414,14 +417,14 @@ int32_t tsDecompressTimestampAvx2(const char *const input, const int32_t nelemen
     if (nbytes1 > 0) {
       int64_t dd = 0;
       memcpy(&dd, (const void *)(input + ipos), nbytes1);
-      data1 = _mm_loadu_si64(&dd);
+      data1 = _mm_loadl_epi64((__m128i*)&dd);
     }
 
     __m128i data2 = _mm_setzero_si128();
     if (nbytes2 > 0) {
       int64_t dd = 0;
       memcpy(&dd, (const void *)(input + ipos + nbytes1), nbytes2);
-      data2 = _mm_loadu_si64(&dd);
+      data2 = _mm_loadl_epi64((__m128i*)&dd);
     }
 
     data2 = _mm_broadcastq_epi64(data2);

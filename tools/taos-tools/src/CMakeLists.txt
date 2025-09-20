@@ -121,6 +121,7 @@ target_link_libraries(taosdump PRIVATE toolscJson)
 TARGET_LINK_LIBRARIES(taosBenchmark PRIVATE toolscJson)
 
 TARGET_LINK_LIBRARIES(taosdump PRIVATE taos)
+TARGET_LINK_LIBRARIES(taosdump PUBLIC util)
 TARGET_LINK_LIBRARIES(taosBenchmark PRIVATE taos)
 
 if(NOT WIN32)

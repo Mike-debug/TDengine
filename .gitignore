@@ -70,3 +70,10 @@ test/env
 test/run
 test/screenlog*
 test/output.tmp
+
+
+*.sh
+*.log
+!build.sh
+relDbgInfo
+dependence

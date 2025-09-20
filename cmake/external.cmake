@@ -178,6 +178,23 @@ INIT_EXT(ext_zlib
     LIB              lib/${ext_zlib_static}
     CHK_NAME         ZLIB
 )
+
+
+message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
+
+set(_config_name "")
+if(NOT CMAKE_BUILD_TYPE)
+    set(_config_name "Debug")
+    set(_config_source "CMAKE_BUILD_TYPE empty → default to Debug")
+else()
+    set(_config_name "${CMAKE_BUILD_TYPE}")
+    set(_config_source "CMAKE_BUILD_TYPE set → use this value")
+endif()
+message(STATUS "Determined config name: ${_config_name} (${_config_source})")
+
+set(_zlib_ins "${TD_EXTERNALS_BASE_DIR}/install/ext_zlib/${_config_name}")
+message(STATUS "ext_zlib install directory (final resolved value): ${_zlib_ins}")
+
 # GIT_REPOSITORY https://github.com/taosdata-contrib/zlib.git
 # GIT_TAG        v1.3.1
 get_from_local_repo_if_exists("https://github.com/madler/zlib.git")
@@ -186,15 +203,22 @@ ExternalProject_Add(ext_zlib
     GIT_TAG v1.3.1 
     GIT_SHALLOW TRUE
     PREFIX "${_base}"
-    CMAKE_ARGS -DCMAKE_BUILD_TYPE:STRING=${TD_CONFIG_NAME}        # if main project is built in Debug, ext_zlib is too
-    CMAKE_ARGS -DCMAKE_INSTALL_PREFIX:STRING=${_ins}                # let default INSTALL step use
+    CMAKE_ARGS -DCMAKE_BUILD_TYPE:STRING="${_config_name}"        # if main project is built in Debug, ext_zlib is too
+    CMAKE_ARGS -DCMAKE_INSTALL_PREFIX:STRING="${_zlib_ins}"                # let default INSTALL step use
     CMAKE_ARGS -DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON            # linking consistent
     CMAKE_ARGS -DZLIB_BUILD_SHARED:BOOL=OFF
     CMAKE_ARGS -DZLIB_BUILD_TESTING:BOOL=OFF
+    BUILD_COMMAND
+        COMMAND "${CMAKE_COMMAND}" --build . --config "${_config_name}"
+    INSTALL_COMMAND
+        COMMAND "${CMAKE_COMMAND}" --install . --config "${_config_name}" --prefix "${_zlib_ins}"
     EXCLUDE_FROM_ALL TRUE
     VERBATIM
 )
 add_dependencies(build_externals ext_zlib)     # this is for github workflow in cache-miss step.
+
+# message(FATAL_ERROR "Stopping configuration because SOME_CONDITION is true")
+
 
 # pthread
 if(${BUILD_PTHREAD})        # {
@@ -369,8 +393,8 @@ if(${BUILD_TEST})           # {
     endif()
     INIT_EXT(ext_gtest
         INC_DIR          include
-        LIB              lib/${ext_gtest_main}
-                         lib/${ext_gtest_static}
+        LIB              lib64/${ext_gtest_main}
+                         lib64/${ext_gtest_static}
     )
     # GIT_REPOSITORY https://github.com/taosdata-contrib/googletest.git
     # GIT_TAG release-1.11.0
@@ -520,6 +544,10 @@ INIT_EXT(ext_xz
     # debugging github working flow
     # CHK_NAME         LZMA
 )
+
+message(STATUS "ext_xz install directory (config phase): ${_ins}")
+
+
 # GIT_REPOSITORY https://github.com/xz-mirror/xz.git
 # GIT_TAG v5.4.4
 get_from_local_repo_if_exists("https://github.com/tukaani-project/xz.git")
@@ -1099,7 +1127,7 @@ if (${BUILD_CONTRIB} OR NOT ${TD_LINUX})         # {
     endif()
     INIT_EXT(ext_rocksdb
         INC_DIR          include
-        LIB              lib/${ext_rocksdb_static}
+        LIB              lib64/${ext_rocksdb_static}
     )
     # URL https://github.com/facebook/rocksdb/archive/refs/tags/v8.1.1.tar.gz
     # URL_HASH MD5=3b4c97ee45df9c8a5517308d31ab008b
